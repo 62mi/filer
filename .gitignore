@@ -34,3 +34,7 @@ image/
 
 # CI からダウンロードした成果物 (.msix 等)
 artifacts/
+
+# ローカルツール用ファイル (Codex / Project Hub)
+AGENTS.md
+project.hub
