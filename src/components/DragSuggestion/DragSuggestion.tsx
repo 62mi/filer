@@ -22,7 +22,10 @@ function SourceBadge({ source }: { source: SuggestionItem["source"] }) {
   }
 }
 
-export function DragSuggestion({ onSelectDestination, onCreateFolderAndMove }: DragSuggestionProps) {
+export function DragSuggestion({
+  onSelectDestination,
+  onCreateFolderAndMove,
+}: DragSuggestionProps) {
   const t = useTranslation();
   const visible = useSuggestionStore((s) => s.visible);
   const items = useSuggestionStore((s) => s.items);
@@ -38,6 +41,7 @@ export function DragSuggestion({ onSelectDestination, onCreateFolderAndMove }: D
   const inputRef = useRef<HTMLInputElement>(null);
 
   // ビューポート端の自動調整
+  // biome-ignore lint/correctness/useExhaustiveDependencies: createFolderMode は本体で参照しないが、入力欄の表示でパネル寸法が変わるため再計測のトリガーとして必要 (#140)
   useEffect(() => {
     if (!panelRef.current || !visible) return;
     const el = panelRef.current;

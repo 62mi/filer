@@ -221,12 +221,12 @@ export function TerminalPanel() {
               key={s}
               type="button"
               className={`px-1.5 py-0.5 rounded text-[11px] font-medium transition-colors ${
-                shell === s
-                  ? "bg-[var(--accent)] text-white"
-                  : "text-[#999] hover:text-[#ccc]"
+                shell === s ? "bg-[var(--accent)] text-white" : "text-[#999] hover:text-[#ccc]"
               }`}
               onClick={() => setShell(s)}
-              title={s === "pwsh" ? "PowerShell 7+" : s === "cmd" ? "cmd.exe" : "Windows PowerShell"}
+              title={
+                s === "pwsh" ? "PowerShell 7+" : s === "cmd" ? "cmd.exe" : "Windows PowerShell"
+              }
             >
               {s === "pwsh" ? "pwsh" : s === "cmd" ? "cmd" : "PowerShell"}
             </button>

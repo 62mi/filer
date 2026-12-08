@@ -681,9 +681,7 @@ export const useExplorerStore = create<ExplorerStore>((set, get) => ({
         // リネーム中のインデックスが範囲外にならないよう調整
         const sorted = sortEntries(filtered, t.sortKey, t.sortOrder);
         const newRenamingIndex =
-          t.renamingIndex !== null && t.renamingIndex < sorted.length
-            ? t.renamingIndex
-            : null;
+          t.renamingIndex !== null && t.renamingIndex < sorted.length ? t.renamingIndex : null;
         return {
           ...t,
           entries: sorted,
@@ -691,9 +689,7 @@ export const useExplorerStore = create<ExplorerStore>((set, get) => ({
           // カーソルが範囲外になっていたら末尾に収める
           cursorIndex: Math.min(t.cursorIndex, Math.max(0, sorted.length - 1)),
           // 選択インデックスも範囲外を除去
-          selectedIndices: new Set(
-            Array.from(t.selectedIndices).filter((i) => i < sorted.length),
-          ),
+          selectedIndices: new Set(Array.from(t.selectedIndices).filter((i) => i < sorted.length)),
         };
       }),
     }));

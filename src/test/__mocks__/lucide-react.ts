@@ -4,6 +4,7 @@
 import { createElement, type ReactNode } from "react";
 
 function icon(name: string) {
+  // biome-ignore lint/correctness/noComponentHookFactories: アイコン名ごとにモジュール読み込み時に1回だけ生成する静的モック。再レンダリング時に再生成されない
   const Component = (props: Record<string, unknown>): ReactNode => {
     const { children: _c, ...rest } = props;
     return createElement("span", { "data-icon": name, ...rest });
