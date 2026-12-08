@@ -30,7 +30,7 @@ impl Database {
 
     fn db_path() -> PathBuf {
         let data_dir = dirs::data_dir().unwrap_or_else(|| PathBuf::from("."));
-        data_dir.join("com.filer.app").join("move_history.db")
+        data_dir.join(crate::APP_ID).join("move_history.db")
     }
 
     fn init_tables(conn: &Connection) -> Result<(), String> {
