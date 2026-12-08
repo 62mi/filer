@@ -880,4 +880,4 @@ export function extractFolderPaths(entries: { is_dir: boolean; path: string }[])
   return entries.filter((e) => e.is_dir).map((e) => e.path);
 }
 
-export { VIDEO_EXTS, PDF_EXTS, PSD_EXTS };
+export { PDF_EXTS, PSD_EXTS, VIDEO_EXTS };
