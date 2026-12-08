@@ -88,7 +88,8 @@ async function getPdfjs() {
 async function renderPdfThumbnail(filePath: string, size: number): Promise<string> {
   const pdfjsLib = await getPdfjs();
   const url = convertFileSrc(filePath);
-  const pdf = await pdfjsLib.getDocument(url).promise;
+  const loadingTask = pdfjsLib.getDocument({ url });
+  const pdf = await loadingTask.promise;
   const page = await pdf.getPage(1);
   const viewport = page.getViewport({ scale: 1 });
   const scale = size / Math.max(viewport.width, viewport.height);
@@ -102,7 +103,7 @@ async function renderPdfThumbnail(filePath: string, size: number): Promise<strin
 
   await page.render({ canvasContext: ctx, canvas, viewport: scaledViewport }).promise;
   const dataUrl = canvas.toDataURL("image/png");
-  pdf.destroy();
+  await loadingTask.destroy();
   return dataUrl;
 }
 
