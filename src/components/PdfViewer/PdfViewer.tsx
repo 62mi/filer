@@ -27,7 +27,7 @@ export function PdfViewer({ url, maxHeight }: PdfViewerProps) {
 
     async function render() {
       try {
-        const pdf = await pdfjsLib.getDocument(url).promise;
+        const pdf = await pdfjsLib.getDocument({ url }).promise;
         if (cancelled) return;
 
         const totalPages = pdf.numPages;
