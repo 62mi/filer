@@ -1,6 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
 import { WebviewWindow } from "@tauri-apps/api/webviewWindow";
-import { disable, enable, isEnabled } from "@tauri-apps/plugin-autostart";
 import {
   Check,
   Copy,
@@ -22,6 +21,8 @@ import { type CustomAction, useCustomActionStore } from "../../stores/customActi
 import { type PathStyle, useSettingsStore } from "../../stores/settingsStore";
 import { COLOR_THEMES, useThemeStore } from "../../stores/themeStore";
 import { resetFfmpegCache } from "../../stores/thumbnailStore";
+import { toast } from "../../stores/toastStore";
+import type { AutostartState } from "../../types";
 import { cn } from "../../utils/cn";
 
 type SettingKey =
@@ -714,51 +715,68 @@ function ThemePicker() {
   );
 }
 
-function AutoStartToggle() {
+export function AutoStartToggle() {
   const t = useTranslation();
-  const autoStart = useSettingsStore((s) => s.autoStart);
   const setSetting = useSettingsStore((s) => s.setSetting);
+  const [state, setState] = useState<AutostartState>("disabled");
   const [syncing, setSyncing] = useState(false);
+
+  const applyState = useCallback(
+    (next: AutostartState) => {
+      setState(next);
+      setSetting("autoStart", next === "enabled");
+    },
+    [setSetting],
+  );
 
   // ダイアログ表示時に実際の登録状態と同期
   useEffect(() => {
-    isEnabled()
-      .then((enabled) => {
-        setSetting("autoStart", enabled);
-      })
-      .catch(() => {});
-  }, [setSetting]);
+    invoke<AutostartState>("autostart_get_state")
+      .then(applyState)
+      .catch((err: unknown) => {
+        toast.error(err instanceof Error ? err.message : String(err));
+      });
+  }, [applyState]);
 
   const handleToggle = async () => {
     setSyncing(true);
     try {
-      if (autoStart) {
-        await disable();
-        setSetting("autoStart", false);
-      } else {
-        await enable();
-        setSetting("autoStart", true);
-      }
-    } catch {
-      // プラグインエラー時は状態を戻す
+      const next = await invoke<AutostartState>(
+        state === "enabled" ? "autostart_disable" : "autostart_enable",
+      );
+      applyState(next);
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : String(err));
     } finally {
       setSyncing(false);
     }
   };
+
+  const locked = state === "disabledByUser" || state === "disabledByPolicy";
 
   return (
     <div>
       <label className="flex items-center gap-2 cursor-pointer">
         <input
           type="checkbox"
-          checked={autoStart}
+          checked={state === "enabled"}
           onChange={handleToggle}
-          disabled={syncing}
+          disabled={syncing || locked}
           className="w-3.5 h-3.5 accent-[var(--accent)]"
         />
         <span className="text-xs text-[#555]">{t.settingsDialog.autoStartLabel}</span>
       </label>
       <p className="text-[10px] text-[#bbb] mt-1 ml-5.5">{t.settingsDialog.autoStartDescription}</p>
+      {state === "disabledByUser" && (
+        <p className="text-[10px] text-[#c60] mt-1 ml-5.5">
+          {t.settingsDialog.autoStartDisabledByUser}
+        </p>
+      )}
+      {state === "disabledByPolicy" && (
+        <p className="text-[10px] text-[#c60] mt-1 ml-5.5">
+          {t.settingsDialog.autoStartDisabledByPolicy}
+        </p>
+      )}
     </div>
   );
 }

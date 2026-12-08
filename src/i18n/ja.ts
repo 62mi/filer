@@ -250,6 +250,8 @@ export const ja = {
     startup: "スタートアップ",
     autoStartLabel: "Windows起動時にトレイに常駐",
     autoStartDescription: "OSの起動時にTomaFilerがシステムトレイに常駐します",
+    autoStartDisabledByUser: "Windows の設定でオフになっています（設定 > アプリ > スタートアップ）",
+    autoStartDisabledByPolicy: "組織のポリシーでオフになっています",
     externalTools: "外部ツール",
     ffmpegInstalled: "インストール済み",
     ffmpegNotInstalled: "未インストール",

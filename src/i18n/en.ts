@@ -240,6 +240,8 @@ export const en: Translations = {
     startup: "Startup",
     autoStartLabel: "Start in system tray on Windows startup",
     autoStartDescription: "TomaFiler will run in the system tray when Windows starts",
+    autoStartDisabledByUser: "Turned off in Windows Settings (Settings > Apps > Startup)",
+    autoStartDisabledByPolicy: "Turned off by your organization's policy",
     externalTools: "External Tools",
     ffmpegInstalled: "Installed",
     ffmpegNotInstalled: "Not installed",

@@ -223,7 +223,8 @@ pub fn run() {
 
             // ── --hidden 起動対応 ──
             let args: Vec<String> = std::env::args().collect();
-            let start_hidden = args.iter().any(|a| a == "--hidden");
+            let start_hidden = args.iter().any(|a| a == "--hidden")
+                || commands::autostart::launched_by_startup_task();
 
             if start_hidden {
                 if let Some(window) = app.get_webview_window("main") {
@@ -242,6 +243,9 @@ pub fn run() {
             }
         })
         .invoke_handler(tauri::generate_handler![
+            commands::autostart::autostart_get_state,
+            commands::autostart::autostart_enable,
+            commands::autostart::autostart_disable,
             list_directory,
             copy_files,
             move_files,

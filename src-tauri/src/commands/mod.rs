@@ -1,4 +1,5 @@
 pub mod ai;
+pub mod autostart;
 pub mod clipboard;
 pub mod copy_queue;
 pub mod fs;

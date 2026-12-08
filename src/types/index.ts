@@ -62,3 +62,6 @@ export interface SmartFolder {
   search_paths: string[];
   created_at: string;
 }
+
+/** 自動起動の状態 (Rust の AutostartState と対応) */
+export type AutostartState = "enabled" | "disabled" | "disabledByUser" | "disabledByPolicy";
