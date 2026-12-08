@@ -1,5 +1,5 @@
-import { listen } from "@tauri-apps/api/event";
 import { invoke } from "@tauri-apps/api/core";
+import { listen } from "@tauri-apps/api/event";
 import { useEffect, useRef, useState } from "react";
 import { useShallow } from "zustand/react/shallow";
 import { BookmarkBar } from "./components/BookmarkBar";
@@ -53,7 +53,8 @@ function App() {
       if ((e.ctrlKey || e.metaKey) && e.code === "Backquote") {
         e.preventDefault();
         const current = useExplorerStore.getState();
-        const activeTab = current.tabs.find((tt) => tt.id === current.activeTabId) ?? current.tabs[0];
+        const activeTab =
+          current.tabs.find((tt) => tt.id === current.activeTabId) ?? current.tabs[0];
         useTerminalStore.getState().toggle(activeTab?.path);
       }
     };
@@ -142,12 +143,7 @@ function App() {
 
   useEffect(() => {
     const newPaths = new Set(
-      tabPaths.filter(
-        (p) =>
-          p &&
-          !p.startsWith("home:") &&
-          !p.startsWith("smart-folder:"),
-      ),
+      tabPaths.filter((p) => p && !p.startsWith("home:") && !p.startsWith("smart-folder:")),
     );
     const prevPaths = watchedPathsRef.current;
 

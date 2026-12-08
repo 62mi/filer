@@ -225,7 +225,12 @@ async function handleTrashDrop(paths: string[]) {
       toast.error(`${result.failed.length}件の削除に失敗: ${result.failed[0][1]}`);
     }
     // 削除後は隣接ファイルをフォーカス
-    const tabPath = (useExplorerStore.getState().tabs.find((t) => t.id === useExplorerStore.getState().activeTabId) || useExplorerStore.getState().tabs[0]).path;
+    const tabPath = (
+      useExplorerStore
+        .getState()
+        .tabs.find((t) => t.id === useExplorerStore.getState().activeTabId) ||
+      useExplorerStore.getState().tabs[0]
+    ).path;
     await useExplorerStore.getState().loadDirectory(tabPath, false, false, nextFocusPath);
   } catch (err: unknown) {
     toast.error(`ゴミ箱への移動に失敗: ${err instanceof Error ? err.message : String(err)}`);
