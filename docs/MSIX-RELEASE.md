@@ -222,12 +222,15 @@ AI 自動整理 (Claude API) を提供するため必須。最小構成:
 Tauri アプリで `S Mode Compatibility` 警告が出ることがある。
 Microsoft Store は S Mode 警告を許容するので無視可能。
 
-### 4. autostart が動かない
+### 4. 自動起動の仕組み (#151)
 
-現状の `tauri-plugin-autostart` は HKCU\Run 書き込みベースで MSIX 環境では
-レジストリ仮想化により実際には起動しない。manifest 側で
-`<uap5:StartupTask>` は宣言済みなので、フォローアップ Issue で
-WinRT `Windows.ApplicationModel.StartupTask` API への置き換えを行う。
+MSIX 版は HKCU\Run がレジストリ仮想化で効かないため、`commands/autostart.rs` が
+`GetCurrentPackageFullName` でパッケージ版かを判定し、パッケージ版では WinRT の
+`StartupTask("TomaFilerStartup")` を使う。MSI/EXE 版は従来どおり `tauri-plugin-autostart`。
+
+- 状態は `enabled` / `disabled` / `disabledByUser` / `disabledByPolicy` の4種類
+- `disabledByUser`(Windows の設定 > アプリ > スタートアップ でオフ)は、アプリから有効化できない。設定ダイアログに注記を表示する
+- StartupTask 経由の起動は `--hidden` 起動と同じくトレイ常駐になる(`AppInstance::GetActivatedEventArgs`)
 
 ---
 
