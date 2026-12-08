@@ -23,6 +23,13 @@ use tauri::menu::{Menu, MenuItem, PredefinedMenuItem};
 use tauri::tray::TrayIconBuilder;
 use tauri::{Emitter, Manager};
 
+/// アプリの識別子。single-instance の Mutex 名・WebView2 のデータフォルダ・DB の保存先・AUMID に使う。
+/// debug ビルド（`pnpm tauri dev`）はリリース版と分けて、起動中のリリース版に吸収されないようにする (#156)
+#[cfg(debug_assertions)]
+pub const APP_ID: &str = "com.filer.app.dev";
+#[cfg(not(debug_assertions))]
+pub const APP_ID: &str = "com.filer.app";
+
 /// Windows MessageBox でエラーを表示する
 #[cfg(windows)]
 fn show_error_dialog(title: &str, message: &str) {
@@ -84,6 +91,13 @@ fn open_path_in_window(app: &tauri::AppHandle, path: &str) {
             app.emit("open-path", &path).ok();
         });
     }
+}
+
+/// tauri.conf.json の identifier を APP_ID に置き換えたコンテキストを返す
+fn app_context() -> tauri::Context<tauri::Wry> {
+    let mut context = tauri::generate_context!();
+    context.config_mut().identifier = APP_ID.to_string();
+    context
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -157,7 +171,7 @@ pub fn run() {
             // ── AUMID設定（アイコン設定より前に行う） ──
             #[cfg(windows)]
             {
-                let aumid: Vec<u16> = "com.filer.app\0".encode_utf16().collect();
+                let aumid: Vec<u16> = format!("{APP_ID}\0").encode_utf16().collect();
                 unsafe {
                     windows_sys::Win32::UI::Shell::SetCurrentProcessExplicitAppUserModelID(
                         aumid.as_ptr(),
@@ -330,7 +344,7 @@ pub fn run() {
             folder_view_watcher::watch_folder,
             folder_view_watcher::unwatch_folder,
         ])
-        .build(tauri::generate_context!())
+        .build(app_context())
         .unwrap_or_else(|e| {
             let msg = format!("アプリケーションの実行中にエラーが発生しました:\n{}", e);
             eprintln!("{}", msg);
