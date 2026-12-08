@@ -33,7 +33,7 @@ const STARTUP_TASK_ID: &str = "TomaFilerStartup";
 mod msix {
     use super::{AutostartState, STARTUP_TASK_ID};
     use windows::ApplicationModel::{StartupTask, StartupTaskState};
-    use windows::Win32::Foundation::APPMODEL_ERROR_NO_PACKAGE;
+    use windows::Win32::Foundation::ERROR_INSUFFICIENT_BUFFER;
     use windows::Win32::Storage::Packaging::Appx::GetCurrentPackageFullName;
     use windows::core::HSTRING;
 
@@ -42,7 +42,9 @@ mod msix {
         let mut len: u32 = 0;
         // SAFETY: バッファ長の問い合わせのみ。バッファは渡さない。
         let rc = unsafe { GetCurrentPackageFullName(&mut len, None) };
-        rc != APPMODEL_ERROR_NO_PACKAGE
+        // パッケージ版ならバッファ不足 (122) が返る。非パッケージ版は
+        // APPMODEL_ERROR_NO_PACKAGE (15700)。それ以外の想定外の値も非パッケージ扱いにする
+        rc == ERROR_INSUFFICIENT_BUFFER
     }
 
     pub fn map_state(s: StartupTaskState) -> AutostartState {

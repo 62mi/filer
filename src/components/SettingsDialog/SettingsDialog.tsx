@@ -720,6 +720,8 @@ export function AutoStartToggle() {
   const setSetting = useSettingsStore((s) => s.setSetting);
   const [state, setState] = useState<AutostartState>("disabled");
   const [syncing, setSyncing] = useState(false);
+  // 初回の状態取得が終わるまでは操作させない
+  const [loaded, setLoaded] = useState(false);
 
   const applyState = useCallback(
     (next: AutostartState) => {
@@ -735,7 +737,8 @@ export function AutoStartToggle() {
       .then(applyState)
       .catch((err: unknown) => {
         toast.error(err instanceof Error ? err.message : String(err));
-      });
+      })
+      .finally(() => setLoaded(true));
   }, [applyState]);
 
   const handleToggle = async () => {
@@ -753,15 +756,18 @@ export function AutoStartToggle() {
   };
 
   const locked = state === "disabledByUser" || state === "disabledByPolicy";
+  const disabled = !loaded || syncing || locked;
 
   return (
     <div>
-      <label className="flex items-center gap-2 cursor-pointer">
+      <label
+        className={`flex items-center gap-2 ${disabled ? "cursor-default" : "cursor-pointer"}`}
+      >
         <input
           type="checkbox"
           checked={state === "enabled"}
           onChange={handleToggle}
-          disabled={syncing || locked}
+          disabled={disabled}
           className="w-3.5 h-3.5 accent-[var(--accent)]"
         />
         <span className="text-xs text-[#555]">{t.settingsDialog.autoStartLabel}</span>
